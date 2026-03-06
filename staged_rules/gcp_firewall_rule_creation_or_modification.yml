@@ -1,0 +1,144 @@
+name: GCP Firewall Rule Creation or Modification
+description: Detects the creation, modification, or deletion of Google Cloud Platform
+  firewall rules. This can indicate an attacker (e.g., Scattered Spider) attempting
+  to establish persistence, enable command and control, or disrupt services by altering
+  network access controls.
+type: query
+query: event.category:api AND cloud.provider:gcp AND event.action:(google.compute.v1.Firewalls.Insert
+  OR google.compute.v1.Firewalls.Update OR google.compute.v1.Firewalls.Delete) AND
+  event.outcome:success
+language: lucene
+index:
+- logs-*
+- gcp-*
+filters: []
+risk_score: 73
+severity: high
+threat:
+- framework: MITRE ATT&CK
+  tactic:
+    id: TA0005
+    name: Defense Evasion
+    reference: https://attack.mitre.org/tactics/TA0005/
+  technique:
+  - id: T1562.007
+    name: 'Impair Defenses: Disable or Modify Cloud Firewall'
+    reference: https://attack.mitre.org/techniques/T1562/007/
+references:
+- https://attack.mitre.org/techniques/T1562/007/
+- https://cloud.google.com/compute/docs/reference/rest/v1/firewalls/insert
+- https://cloud.google.com/compute/docs/reference/rest/v1/firewalls/update
+- https://cloud.google.com/compute/docs/reference/rest/v1/firewalls/delete
+- https://www.elastic.co/guide/en/ecs/current/ecs-cloud.html
+author:
+- Detection Agent
+false_positives:
+- Legitimate network administrators creating, modifying, or deleting firewall rules
+  as part of routine network management or application deployment.
+note: '## Triage
+
+  Investigate: user.name, user.email, and associated cloud.account.id. Review the
+  details of the firewall rule change (e.g., new IP ranges, ports opened, direction).
+  Determine if the change was authorized and expected. Look for changes that open
+  broad access or allow traffic to unusual destinations.
+
+  Escalate if: firewall rule changes are unauthorized, appear to facilitate C2, or
+  are part of a larger suspicious activity chain.'
+test_cases:
+- type: TP
+  description: Successful creation of a GCP firewall rule
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Firewalls.Insert
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: malicious-admin@example.com
+    '@timestamp': '2024-03-12T22:40:00Z'
+  expected_match: true
+  evasion_technique: null
+- type: TP
+  description: Successful modification of a GCP firewall rule
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Firewalls.Update
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: compromised-user@example.com
+    '@timestamp': '2024-03-12T22:40:15Z'
+  expected_match: true
+  evasion_technique: null
+- type: TP
+  description: Successful deletion of a GCP firewall rule
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Firewalls.Delete
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: compromised-service-account@project-12345.iam.gserviceaccount.com
+    '@timestamp': '2024-03-12T22:40:30Z'
+  expected_match: true
+  evasion_technique: null
+- type: FN
+  description: Failed attempt to create a GCP firewall rule
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Firewalls.Insert
+      outcome: failure
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: unprivileged-user@example.com
+    '@timestamp': '2024-03-12T22:41:00Z'
+  expected_match: false
+  evasion_technique: The rule explicitly filters for successful outcomes to reduce
+    noise from failed attempts due to permissions or misconfiguration.
+- type: FP
+  description: Legitimate admin listing GCP firewall rules
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Firewalls.List
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: network-admin@example.com
+    '@timestamp': '2024-03-14T10:40:00Z'
+  expected_match: false
+  evasion_technique: null
+- type: TN
+  description: Normal GCP API call (e.g., listing disks)
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Disks.List
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: monitoring-service@example.com
+    '@timestamp': '2024-03-14T10:45:00Z'
+  expected_match: false
+  evasion_technique: null

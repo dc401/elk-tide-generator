@@ -1,0 +1,17 @@
+{
+  "batch_id": "batch_1772756140",
+  "timestamp": "2026-03-06T00:15:40.349002",
+  "rules_staged": 13,
+  "metrics": {
+    "TP": 7,
+    "FN": 0,
+    "FP": 9,
+    "TN": 0,
+    "total": 16,
+    "precision": 0.438,
+    "recall": 1.0,
+    "f1_score": 0.609,
+    "accuracy": 0.438
+  },
+  "source": "manual_review_pr"
+}

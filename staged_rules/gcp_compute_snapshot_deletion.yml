@@ -1,0 +1,123 @@
+name: GCP Compute Snapshot Deletion
+description: Identifies attempts to delete Google Cloud Platform compute snapshots,
+  a common tactic used by threat actors (e.g., Scattered Spider) to inhibit system
+  recovery and amplify the impact of an attack.
+type: query
+query: event.category:api AND cloud.provider:gcp AND event.action:google.compute.v1.Snapshots.Delete
+  AND event.outcome:success
+language: lucene
+index:
+- logs-*
+- gcp-*
+filters: []
+risk_score: 73
+severity: high
+threat:
+- framework: MITRE ATT&CK
+  tactic:
+    id: TA0040
+    name: Impact
+    reference: https://attack.mitre.org/tactics/TA0040/
+  technique:
+  - id: T1490
+    name: Inhibit System Recovery
+    reference: https://attack.mitre.org/techniques/T1490/
+references:
+- https://attack.mitre.org/techniques/T1490/
+- https://cloud.google.com/compute/docs/reference/rest/v1/snapshots/delete
+- https://www.elastic.co/guide/en/ecs/current/ecs-cloud.html
+author:
+- Detection Agent
+false_positives:
+- Legitimate administrators deleting old or unneeded snapshots for cost optimization
+  or cleanup.
+note: '## Triage
+
+  Investigate: user.name, user.email, and associated cloud.account.id. Determine if
+  the deletion was authorized and expected. Look for multiple snapshot deletions in
+  a short timeframe or deletions by newly created/compromised accounts.
+
+  Escalate if: deletion is unauthorized, part of a larger suspicious activity chain,
+  or performed by an unusual identity.'
+test_cases:
+- type: TP
+  description: Successful deletion of a GCP compute snapshot
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Snapshots.Delete
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: malicious-user@example.com
+    '@timestamp': '2024-03-12T22:20:00Z'
+  expected_match: true
+  evasion_technique: null
+- type: TP
+  description: Another successful deletion of a GCP compute snapshot
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Snapshots.Delete
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: compromised-service-account@project-12345.iam.gserviceaccount.com
+    '@timestamp': '2024-03-12T22:20:15Z'
+  expected_match: true
+  evasion_technique: null
+- type: FN
+  description: Failed attempt to delete a GCP compute snapshot
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Snapshots.Delete
+      outcome: failure
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: unprivileged-user@example.com
+    '@timestamp': '2024-03-12T22:21:00Z'
+  expected_match: false
+  evasion_technique: The rule explicitly filters for successful outcomes to reduce
+    noise from failed attempts.
+- type: FP
+  description: Legitimate admin listing GCP compute snapshots
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Snapshots.List
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: admin@example.com
+    '@timestamp': '2024-03-14T10:10:00Z'
+  expected_match: false
+  evasion_technique: null
+- type: TN
+  description: Normal GCP API call (e.g., listing instances)
+  log_entry:
+    event:
+      category: api
+      action: google.compute.v1.Instances.List
+      outcome: success
+    cloud:
+      provider: gcp
+      account:
+        id: project-12345
+    user:
+      name: monitoring-service@example.com
+    '@timestamp': '2024-03-14T10:15:00Z'
+  expected_match: false
+  evasion_technique: null

@@ -1,22 +1,22 @@
 # Detection Rules for Human Review
 
-**Generated:** 2026-02-10 01:39 UTC
+**Generated:** 2026-03-06 00:15 UTC
 
 ---
 
 ## Quality Summary
 
 **Overall Metrics:**
-- **Precision:** 40.0% (Target: ≥60%)
-- **Recall:** 88.9% (Target: ≥70%) ✅
-- **F1 Score:** 0.552
-- **Accuracy:** 45.8%
+- **Precision:** 43.8% (Target: ≥60%)
+- **Recall:** 100.0% (Target: ≥70%) ✅
+- **F1 Score:** 0.609
+- **Accuracy:** 43.8%
 
-**Rules Tested:** 10
-- **True Positives:** 16 (malicious activity detected)
-- **False Negatives:** 2 (malicious activity missed)
-- **False Positives:** 24 (benign activity flagged)
-- **True Negatives:** 6 (benign activity ignored)
+**Rules Tested:** 3
+- **True Positives:** 7 (malicious activity detected)
+- **False Negatives:** 0 (malicious activity missed)
+- **False Positives:** 9 (benign activity flagged)
+- **True Negatives:** 0 (benign activity ignored)
 
 ---
 
@@ -24,16 +24,9 @@
 
 | Rule | Precision | Recall | TP | FN | FP | TN | Status |
 |------|-----------|--------|----|----|----|----|--------|
-| scattered_spider_-_gcp_delete_compute_snapshot | 25.0% | 100.0% | 1 | 0 | 3 | 0 | ⚠️  Low Precision |
-| scattered_spider_-_gcp_os_password_reset | 25.0% | 100.0% | 1 | 0 | 3 | 0 | ⚠️  Low Precision |
-| scattered_spider_-_gcp_ssh_backdoor_(metadata_modification) | 0.0% | 0.0% | 0 | 1 | 0 | 3 | ❌ Below Threshold |
-| akira_ransomware_-_service_stop_(process_execution) | 50.0% | 100.0% | 3 | 0 | 3 | 0 | ⚠️  Low Precision |
-| scattered_spider_-_gcp_modify_compute_startup_script | 0.0% | 0.0% | 0 | 1 | 0 | 3 | ❌ Below Threshold |
-| akira_ransomware_-_inhibit_system_recovery_(shadow_copy_deletion) | 50.0% | 100.0% | 3 | 0 | 3 | 0 | ⚠️  Low Precision |
-| akira_ransomware_-_service_stop_(service_control_manager_events) | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
-| scattered_spider_-_gcp_launch_new_cloud_resources_(compute_instance) | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
-| scattered_spider_-_gcp_modify_firewall_rules | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
-| akira_ransomware_-_data_encrypted_for_impact_(ransom_note_creation) | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
+| gcp_firewall_rule_creation_or_modification | 50.0% | 100.0% | 3 | 0 | 3 | 0 | ⚠️  Low Precision |
+| windows_service_state_change_or_disablement_(event_logs) | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
+| gcp_compute_snapshot_deletion | 40.0% | 100.0% | 2 | 0 | 3 | 0 | ⚠️  Low Precision |
 
 ---
 
